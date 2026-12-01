@@ -2,6 +2,7 @@
 
 namespace Tv2regionerne\StatamicCuratedCollection\Http\Controllers\CP;
 
+use Illuminate\Support\Collection;
 use Statamic\Http\Controllers\CP\Fieldtypes\RelationshipFieldtypeController;
 use Statamic\Http\Requests\FilteredRequest;
 use Tv2regionerne\StatamicCuratedCollection\Http\Resources\EntryResource;

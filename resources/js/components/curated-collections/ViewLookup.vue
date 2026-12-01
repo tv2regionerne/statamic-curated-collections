@@ -135,11 +135,7 @@ export default {
         },
 
         requestUrl() {
-            return cp_url('curated-collections/api/lookup') + '?' + qs.stringify({
-                config: this.configParameter,
-                collections: this.collections,
-                exclusions: this.exclusions,
-            });
+            return cp_url('curated-collections/api/lookup');
         },
 
         filtersUrl() {
@@ -165,6 +161,39 @@ export default {
     },
 
     methods: {
+
+        // Listing uses GET by default. Send the potentially large exclusions array
+        // as JSON instead, while preserving its request lifecycle and cancellation.
+        request() {
+            this.loading = true;
+
+            if (this.source) this.source.cancel();
+            this.source = this.$axios.CancelToken.source();
+
+            return this.$axios.post(this.requestUrl, {
+                config: this.configParameter,
+                collections: this.collections,
+                exclusions: this.exclusions || [],
+            }, {
+                params: this.parameters,
+                cancelToken: this.source.token,
+            }).then(response => {
+                this.columns = response.data.meta.columns;
+                this.activeFilterBadges = {...response.data.meta.activeFilterBadges};
+                this.items = Object.values(response.data.data);
+                this.meta = response.data.meta;
+                if (this.shouldRequestFirstPage) return this.request();
+                this.loading = false;
+                this.initializing = false;
+                this.afterRequestCompleted(response);
+            }).catch(e => {
+                if (this.$axios.isCancel(e)) return;
+                this.loading = false;
+                this.initializing = false;
+                if (e.request && !e.response) return;
+                this.$toast.error(e.response ? e.response.data.message : __('Something went wrong'), { duration: null });
+            });
+        },
 
         applyActiveStatusFilter() {
             this.activeFilters = {

@@ -3,6 +3,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "test": "node --test tests/js/*.test.cjs",
         "lint": "prettier --write resources"
     },
     "devDependencies": {

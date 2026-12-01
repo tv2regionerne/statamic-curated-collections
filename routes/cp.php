@@ -35,7 +35,7 @@ Route::prefix('/curated-collections')
                         Route::delete('/{curatedCollectionEntry}', [ApiEntriesController::class, 'destroy'])->name('entries.destroy');
                     });
 
-                Route::get('/lookup', [ApiLookupController::class, 'index'])->name('lookup');
+                Route::post('/lookup', [ApiLookupController::class, 'index'])->name('lookup');
                 Route::get('/entry-relations/{id}', [ApiEntryRelationController::class, 'index'])->name('entry-relation');
 
             });
