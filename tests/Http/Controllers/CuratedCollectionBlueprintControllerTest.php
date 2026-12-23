@@ -1,6 +1,5 @@
 <?php
 
-use Statamic\Facades\Role;
 use Statamic\Facades\User;
 use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollection;
 
@@ -10,11 +9,8 @@ test('can edit blueprints when the user has general edit permissions', function 
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', 'edit curated-collections']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', 'edit curated-collections');
 
     $this
         ->actingAs($user)
@@ -32,11 +28,8 @@ test('can edit blueprints when the user has collection edit permissions', functi
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', 'edit curated-collection test']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', 'edit curated-collection test');
 
     $this
         ->actingAs($user)
@@ -72,11 +65,8 @@ test('doesn\'t get gets curated collection blueprint edit page when the user has
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp');
 
     $this
         ->actingAs($user)
@@ -90,11 +80,8 @@ test('doesn\'t get gets curated collection blueprint edit page when the user can
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', 'edit curated-collection not_test']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', 'edit curated-collection not_test');
 
     $this
         ->actingAs($user)
