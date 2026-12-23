@@ -2,22 +2,19 @@
 
 namespace Tv2regionerne\StatamicCuratedCollection\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
-class CuratedCollectionEntryEditRequest extends FormRequest
+class CuratedCollectionEntryEditRequest extends CuratedCollectionEntryRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    protected function action(): string
     {
-        return true;
+        return $this->route('curatedCollectionEntry') ? 'edit' : 'create';
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {

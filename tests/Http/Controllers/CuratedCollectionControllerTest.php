@@ -1,6 +1,5 @@
 <?php
 
-use Statamic\Facades\Role;
 use Statamic\Facades\User;
 use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollection;
 
@@ -28,11 +27,8 @@ test('doesn\'t get curated collection index when the user has no permissions', f
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp');
 
     $this
         ->actingAs($user)
@@ -64,11 +60,8 @@ test('doesn\'t get gets curated collection show page when the user has no permis
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp');
 
     $this
         ->actingAs($user)
@@ -100,11 +93,8 @@ test('doesn\'t get gets curated collection edit page when the user has no permis
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp');
 
     $this
         ->actingAs($user)
@@ -125,11 +115,8 @@ test('gets curated collection index page if the user can view a curated collecti
     $curatedTwo->fallback_collection = 'articles';
     $curatedTwo->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', "view curated-collection {$curated->handle} entries"]);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', "view curated-collection {$curated->handle} entries");
 
     $this
         ->actingAs($user)
@@ -149,11 +136,8 @@ test('gets curated collection show page if the user has view permission for that
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', "view curated-collection {$curated->handle} entries"]);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', "view curated-collection {$curated->handle} entries");
 
     $this
         ->actingAs($user)
@@ -171,11 +155,8 @@ test('doesn\'t get curated collection show page if the user has no view permissi
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', 'view curated-collection some_other_collection entries']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', 'view curated-collection some_other_collection entries');
 
     $this
         ->actingAs($user)
@@ -189,11 +170,8 @@ test('gets curated collection edit page when user has general edit permissions',
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', 'edit curated-collections']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', 'edit curated-collections');
 
     $this
         ->actingAs($user)
@@ -211,11 +189,8 @@ test('gets curated collection edit page when user has collection specific edit p
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', "edit curated-collection {$curated->handle}"]);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', "edit curated-collection {$curated->handle}");
 
     $this
         ->actingAs($user)
@@ -233,11 +208,8 @@ test('gets curated collection create page when user has general create permissio
     $curated->fallback_collection = 'articles';
     $curated->save();
 
-    $role = Role::make()->handle('test')->permissions(['access cp', 'create curated-collections']);
-    $role->save();
-
     $user = User::make()->save();
-    $user->assignRole($role);
+    assignCuratedPermissions($user, 'access cp', 'create curated-collections');
 
     $this
         ->actingAs($user)

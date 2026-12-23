@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
+use Statamic\Facades\User;
 use Statamic\Http\View\Composers\FieldComposer;
 use Statamic\Providers\AddonServiceProvider;
 use Tv2regionerne\StatamicCuratedCollection\Commands\RunAutomation;
@@ -55,6 +56,23 @@ class ServiceProvider extends AddonServiceProvider
         CuratedCollection::class => CuratedCollectionPolicy::class,
         CuratedCollectionEntry::class => CuratedCollectionEntryPolicy::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->mergeConfigFrom(__DIR__.'/../config/curated-collections.php', 'curated-collections');
+
+        // Sentry reads this option when its provider boots, before requests are handled.
+        $this->app->booting(function (): void {
+            $config = $this->app['config'];
+            if ($config->get('curated-collections.observe_entry_permissions') === true
+                && $this->app->bound('sentry')
+                && $config->get('logging.channels.sentry_logs.driver') === 'sentry_logs') {
+                $config->set('sentry.enable_logs', true);
+            }
+        });
+    }
 
     public function boot()
     {
@@ -194,7 +212,7 @@ class ServiceProvider extends AddonServiceProvider
     private function bootBroadcasting()
     {
         Broadcast::channel('curated-collections-private.{handle}', function ($user, string $id) {
-            $user = \Statamic\Facades\User::fromUser($user);
+            $user = User::fromUser($user);
 
             return $user->isSuper() || $user->can('access cp');
         }, ['guards' => ['web']]);

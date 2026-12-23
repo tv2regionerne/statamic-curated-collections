@@ -2,48 +2,32 @@
 
 namespace Tv2regionerne\StatamicCuratedCollection\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Statamic\Facades\Entry;
-use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollection;
 
-class CuratedCollectionEntryStoreRequest extends FormRequest
+class CuratedCollectionEntryStoreRequest extends CuratedCollectionEntryRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    protected function action(): string
     {
-        return true;
-    }
-
-    /**
-     * The validation depends on the curated collection object, but for Private API
-     * requests this is not bound to the route automatically, so we need to fetch it.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (! $this->curatedCollection && $this->id) {
-            $this->curatedCollection = CuratedCollection::findByHandle($this->id);
-        }
+        return 'create';
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
 
-        // Solved by model binding
-        $curatedCollection = $this->curatedCollection;
+        $curatedCollection = $this->collection;
 
         // validation rules for both draft and published entries
         $basicValidation = [
             'curated_collection' => [
                 'required',
-                Rule::exists('curated_collections', 'handle'),
+                Rule::in([$curatedCollection->handle]),
             ],
             'entry.0' => [
                 'required',

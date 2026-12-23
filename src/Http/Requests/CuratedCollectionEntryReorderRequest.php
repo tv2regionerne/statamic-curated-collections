@@ -2,33 +2,33 @@
 
 namespace Tv2regionerne\StatamicCuratedCollection\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
-class CuratedCollectionEntryReorderRequest extends FormRequest
+class CuratedCollectionEntryReorderRequest extends CuratedCollectionEntryRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    protected function action(): string
     {
-        return true;
+        return 'edit';
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
         return [
             'ids' => [
+                'required',
                 'array',
             ],
             'ids.*' => [
+                'string',
+                'distinct',
                 Rule::exists('curated_collection_entries', 'id')
-                    ->where('curated_collection_id', $this->curatedCollection->id)
+                    ->where('curated_collection_id', $this->collection->id)
                     ->where('status', 'published'),
             ],
         ];
