@@ -5,6 +5,7 @@ namespace Tv2regionerne\StatamicCuratedCollection\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Statamic\Events\NavBlueprintFound;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Blueprint;
@@ -38,7 +39,7 @@ class CuratedCollection extends Model
         'settings' => 'json',
     ];
 
-    public function entries(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function entries(): HasMany
     {
         return $this->hasMany(CuratedCollectionEntry::class);
     }

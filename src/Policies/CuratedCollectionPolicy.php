@@ -4,6 +4,7 @@ namespace Tv2regionerne\StatamicCuratedCollection\Policies;
 
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Auth\Access\Response;
 use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollection;
 
 class CuratedCollectionPolicy
@@ -22,7 +23,7 @@ class CuratedCollectionPolicy
     /**
      * Determine whether the user can view any models.
      *
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @return Response|bool
      */
     public function viewAny($user)
     {
@@ -40,7 +41,7 @@ class CuratedCollectionPolicy
     /**
      * Determine whether the user can view the model.
      *
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @return Response|bool
      */
     public function view($user, CuratedCollection $curatedCollection)
     {
@@ -60,7 +61,7 @@ class CuratedCollectionPolicy
     /**
      * Determine whether the user can create models.
      *
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @return Response|bool
      */
     public function create($user)
     {
@@ -76,7 +77,7 @@ class CuratedCollectionPolicy
     /**
      * Determine whether the user can update the model.
      *
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @return Response|bool
      */
     public function update($user, CuratedCollection $curatedCollection)
     {
@@ -96,7 +97,7 @@ class CuratedCollectionPolicy
     /**
      * Determine whether the user can delete the model.
      *
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @return Response|bool
      */
     public function delete($user, CuratedCollection $curatedCollection)
     {
