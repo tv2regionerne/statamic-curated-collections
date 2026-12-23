@@ -7,6 +7,7 @@ use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollection;
 use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollectionEntry;
 
 beforeEach(function () {
+    config(['curated-collections.observe_entry_permissions' => false]);
     $this->collection = CuratedCollection::factory()->create(['handle' => 'front']);
     $this->user = User::make()->save();
     $this->actingAs($this->user);

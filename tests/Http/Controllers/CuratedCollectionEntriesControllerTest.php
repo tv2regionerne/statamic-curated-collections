@@ -39,6 +39,7 @@ beforeEach(function () {
 });
 
 it('returns 403 without the collection entry permission', function (string $method, string $suffix) {
+    config(['curated-collections.observe_entry_permissions' => false]);
     $url = '/lists/front/entries'.str_replace('{entry}', $this->entry->id, $suffix);
     $this->json($method, $url)->assertForbidden();
     $this->assertModelExists($this->entry);
@@ -47,8 +48,7 @@ it('returns 403 without the collection entry permission', function (string $meth
     ['PATCH', '/{entry}'], ['DELETE', '/{entry}'], ['DELETE', ''],
 ]);
 
-it('logs a denied delete and allows it only while observing permissions', function () {
-    config(['curated-collections.observe_entry_permissions' => true]);
+it('logs and allows a denied delete by default until observation is disabled', function () {
     Event::fake([CuratedCollectionUpdatedEvent::class]);
     Log::spy();
 
@@ -114,6 +114,7 @@ it('keeps entry scoping, validation and authentication active while observing', 
 });
 
 it('allows authorized users to create, update and reorder entries', function (array $permissions) {
+    config(['curated-collections.observe_entry_permissions' => false]);
     assignCuratedPermissions($this->user, ...$permissions);
     setupDummyCollectionAndEntries();
     Event::fake([CuratedCollectionUpdatedEvent::class]);
@@ -137,6 +138,7 @@ it('allows authorized users to create, update and reorder entries', function (ar
 ]);
 
 it('respects general and collection-specific read permissions', function (string $permission, int $frontStatus) {
+    config(['curated-collections.observe_entry_permissions' => false]);
     CuratedCollection::factory()->create(['handle' => 'other']);
     assignCuratedPermissions($this->user, $permission);
 
@@ -151,6 +153,7 @@ it('respects general and collection-specific read permissions', function (string
 ]);
 
 it('limits deletion to the permitted collection', function () {
+    config(['curated-collections.observe_entry_permissions' => false]);
     $other = CuratedCollection::factory()->create(['handle' => 'other']);
     $allowed = CuratedCollectionEntry::factory()->create([
         'curated_collection_id' => $other->id,
@@ -168,6 +171,7 @@ it('limits deletion to the permitted collection', function () {
 });
 
 it('rejects reorder ids outside the authorized collection', function () {
+    config(['curated-collections.observe_entry_permissions' => false]);
     CuratedCollection::factory()->create(['handle' => 'other']);
     assignCuratedPermissions($this->user, 'edit curated-collection other entries');
 
