@@ -70,7 +70,7 @@ it('logs and allows a denied delete by default until observation is disabled', f
 });
 
 it('also sends observed denials to Sentry Logs when enabled', function () {
-    config(['curated-collections.observe_entry_permissions' => true, 'sentry.enable_logs' => true]);
+    config(['logging.channels.sentry_logs.driver' => 'sentry_logs']);
     app()->instance('sentry', new stdClass);
     $sentryLogs = Mockery::spy(LoggerInterface::class);
     Log::spy();
@@ -90,8 +90,17 @@ it('also sends observed denials to Sentry Logs when enabled', function () {
     $sentryLogs->shouldHaveReceived('warning')->once()->with($message, $context);
 });
 
+it('keeps logging locally when the Sentry SDK has no structured log channel', function () {
+    app()->instance('sentry', new stdClass);
+    Log::spy();
+
+    $this->getJson('/lists/front/entries?status=draft')->assertOk();
+    Log::shouldHaveReceived('warning')->once();
+    Log::shouldNotHaveReceived('channel');
+});
+
 it('continues when the Sentry Logs channel fails', function () {
-    config(['curated-collections.observe_entry_permissions' => true, 'sentry.enable_logs' => true]);
+    config(['logging.channels.sentry_logs.driver' => 'sentry_logs']);
     app()->instance('sentry', new stdClass);
     Log::spy();
     Log::shouldReceive('channel')->once()->with('sentry_logs')->andThrow(new RuntimeException);

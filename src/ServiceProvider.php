@@ -57,11 +57,26 @@ class ServiceProvider extends AddonServiceProvider
         CuratedCollectionEntry::class => CuratedCollectionEntryPolicy::class,
     ];
 
+    public function register(): void
+    {
+        parent::register();
+
+        $this->mergeConfigFrom(__DIR__.'/../config/curated-collections.php', 'curated-collections');
+
+        // Sentry reads this option when its provider boots, before requests are handled.
+        $this->app->booting(function (): void {
+            $config = $this->app['config'];
+            if ($config->get('curated-collections.observe_entry_permissions') === true
+                && $this->app->bound('sentry')
+                && $config->get('logging.channels.sentry_logs.driver') === 'sentry_logs') {
+                $config->set('sentry.enable_logs', true);
+            }
+        });
+    }
+
     public function boot()
     {
         parent::boot();
-
-        $this->mergeConfigFrom(__DIR__.'/../config/curated-collections.php', 'curated-collections');
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 

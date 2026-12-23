@@ -69,7 +69,7 @@ abstract class CuratedCollectionEntryRequest extends FormRequest
 
         rescue(fn () => Log::warning($message, $context), report: false);
 
-        if (app()->bound('sentry') && config('sentry.enable_logs') === true) {
+        if (app()->bound('sentry') && config('logging.channels.sentry_logs.driver') === 'sentry_logs') {
             rescue(fn () => Log::channel('sentry_logs')->warning($message, $context), report: false);
         }
     }
