@@ -8,7 +8,7 @@ class CuratedCollectionEntryEditRequest extends CuratedCollectionEntryRequest
 {
     protected function action(): string
     {
-        return $this->route('curatedCollectionEntry') ? 'view' : 'create';
+        return $this->route('curatedCollectionEntry') ? 'edit' : 'create';
     }
 
     /**

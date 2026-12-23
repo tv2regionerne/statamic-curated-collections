@@ -20,8 +20,21 @@ it('allows general viewers to list entries without granting write access', funct
     $this->postJson($url)->assertForbidden();
 });
 
-it('allows viewers to read an existing entry without editing or creating one', function () {
+it('denies viewers access to the edit and creation forms', function () {
     assignCuratedPermissions($this->user, 'access cp', 'view curated-collections');
+    $entry = CuratedCollectionEntry::factory()->create([
+        'curated_collection_id' => $this->collection->id,
+        'entry_id' => fake()->uuid(),
+    ]);
+    $url = cp_route('curated-collections.api.entries.entries.edit', ['front', $entry->id]);
+
+    $this->getJson($url)->assertForbidden();
+    $this->patchJson($url)->assertForbidden();
+    $this->getJson(cp_route('curated-collections.api.entries.entries.create', ['front']))->assertForbidden();
+});
+
+it('allows collection editors to open the edit form', function () {
+    assignCuratedPermissions($this->user, 'access cp', 'edit curated-collection front entries');
     setupDummyCollectionAndEntries();
     $entry = CuratedCollectionEntry::factory()->create([
         'curated_collection_id' => $this->collection->id,
@@ -30,8 +43,6 @@ it('allows viewers to read an existing entry without editing or creating one', f
     $url = cp_route('curated-collections.api.entries.entries.edit', ['front', $entry->id]);
 
     $this->getJson($url)->assertOk()->assertJsonPath('data.values.id', $entry->id);
-    $this->patchJson($url)->assertForbidden();
-    $this->getJson(cp_route('curated-collections.api.entries.entries.create', ['front']))->assertForbidden();
 });
 
 it('rejects control panel actions on an entry from another collection', function () {
