@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
-use Statamic\Facades\Role;
+use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use Tv2regionerne\StatamicCuratedCollection\Events\CuratedCollectionUpdatedEvent;
 use Tv2regionerne\StatamicCuratedCollection\Http\Controllers\Api\CuratedCollectionEntriesController;
@@ -14,6 +14,8 @@ use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollection;
 use Tv2regionerne\StatamicCuratedCollection\Models\CuratedCollectionEntry;
 
 beforeEach(function () {
+    // Register the test endpoints before Statamic's catch-all while keeping its named CP routes.
+    $routes = Route::getRoutes();
     Route::setRoutes(new RouteCollection);
     Route::controller(CuratedCollectionEntriesController::class)->prefix('lists/{id}/entries')->group(function () {
         Route::get('/', 'index');
@@ -23,8 +25,11 @@ beforeEach(function () {
         Route::delete('{entry}', 'destroy');
         Route::delete('/', 'destroyAll');
     });
+    foreach ($routes as $route) {
+        Route::getRoutes()->add($route);
+    }
 
-    $this->collection = CuratedCollection::factory()->create(['handle' => 'front']);
+    $this->collection = CuratedCollection::factory()->create(['handle' => 'front', 'update_expiration_on_publish' => false]);
     $this->entry = CuratedCollectionEntry::factory()->create([
         'curated_collection_id' => $this->collection->id,
         'entry_id' => Str::uuid()->toString(),
@@ -108,11 +113,32 @@ it('keeps entry scoping, validation and authentication active while observing', 
     $this->assertModelExists($this->entry);
 });
 
+it('allows authorized users to create, update and reorder entries', function (array $permissions) {
+    assignCuratedPermissions($this->user, ...$permissions);
+    setupDummyCollectionAndEntries();
+    Event::fake([CuratedCollectionUpdatedEvent::class]);
+    $article = Entry::all()->first();
+    $url = '/lists/front/entries';
+
+    $this->postJson($url, ['curated_collection' => 'front', 'entry' => [$article->id()], 'order' => 1])
+        ->assertCreated();
+    $created = $this->collection->entries()->where('entry_id', $article->id())->sole();
+    expect($created->order_column)->toBe(1);
+
+    $this->patchJson($url.'/'.$created->id, ['order' => 2])->assertOk();
+    expect($created->refresh()->order_column)->toBe(2);
+
+    $this->postJson($url.'/reorder', ['ids' => [$created->id, $this->entry->id]])->assertOk();
+    expect($created->refresh()->order_column)->toBe(1)
+        ->and($this->entry->refresh()->order_column)->toBe(2);
+})->with([
+    'manager' => [['manage curated-collections']],
+    'editor' => [['create curated-collection front entries', 'edit curated-collection front entries']],
+]);
+
 it('respects general and collection-specific read permissions', function (string $permission, int $frontStatus) {
     CuratedCollection::factory()->create(['handle' => 'other']);
-    $role = Role::make()->handle('reader')->permissions([$permission]);
-    $role->save();
-    $this->user->assignRole($role);
+    assignCuratedPermissions($this->user, $permission);
 
     $this->getJson('/lists/other/entries')->assertOk();
     $this->getJson('/lists/front/entries?status=draft')->assertStatus($frontStatus);
@@ -130,9 +156,7 @@ it('limits deletion to the permitted collection', function () {
         'curated_collection_id' => $other->id,
         'entry_id' => Str::uuid()->toString(),
     ]);
-    $role = Role::make()->handle('editor')->permissions(['delete curated-collection other entries']);
-    $role->save();
-    $this->user->assignRole($role);
+    assignCuratedPermissions($this->user, 'delete curated-collection other entries');
 
     $this->deleteJson('/lists/front/entries')->assertForbidden();
     $this->deleteJson('/lists/other/entries/'.$this->entry->id)->assertNotFound();
@@ -145,9 +169,7 @@ it('limits deletion to the permitted collection', function () {
 
 it('rejects reorder ids outside the authorized collection', function () {
     CuratedCollection::factory()->create(['handle' => 'other']);
-    $role = Role::make()->handle('editor')->permissions(['edit curated-collection other entries']);
-    $role->save();
-    $this->user->assignRole($role);
+    assignCuratedPermissions($this->user, 'edit curated-collection other entries');
 
     $this->postJson('/lists/other/entries/reorder', ['ids' => [$this->entry->id]])
         ->assertUnprocessable()->assertJsonValidationErrors('ids.0');

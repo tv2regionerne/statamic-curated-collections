@@ -1,8 +1,17 @@
 <?php
 
-uses(\Tv2regionerne\StatamicCuratedCollection\Tests\TestCase::class)->in('*');
-
+use Statamic\Contracts\Auth\User;
 use Statamic\Facades;
+use Tv2regionerne\StatamicCuratedCollection\Tests\TestCase;
+
+uses(TestCase::class)->in('*');
+
+function assignCuratedPermissions(User $user, string ...$permissions): void
+{
+    $role = Facades\Role::make()->handle('curated-test')->permissions($permissions);
+    $role->save();
+    $user->assignRole($role);
+}
 
 function tag($tag, $data = [])
 {
