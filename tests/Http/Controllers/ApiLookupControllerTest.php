@@ -31,11 +31,15 @@ test('looks up entries with a large exclusions array in the JSON body', function
 });
 
 test('preserves lookup sorting and pagination with exclusions in the JSON body', function () {
+    // Statamic's relationship picker paginates 15 entries at a time.
+    foreach (range(4, 17) as $number) {
+        Entry::make()->collection('articles')->data(['title' => "Entry {$number}"])->save();
+    }
+
     $entries = Entry::query()->where('collection', 'articles')->orderBy('title')->get();
     $url = cp_route('curated-collections.api.lookup').'?'.http_build_query([
         'sort' => 'title',
         'order' => 'desc',
-        'perPage' => 1,
         'page' => 2,
     ]);
 
@@ -47,7 +51,7 @@ test('preserves lookup sorting and pagination with exclusions in the JSON body',
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $entries[1]->id())
-        ->assertJsonPath('meta.total', 2)
+        ->assertJsonPath('meta.total', 16)
         ->assertJsonPath('meta.current_page', 2);
 });
 

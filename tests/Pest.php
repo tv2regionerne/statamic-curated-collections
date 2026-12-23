@@ -15,7 +15,7 @@ function assignCuratedPermissions(User $user, string ...$permissions): void
 
 function tag($tag, $data = [])
 {
-    return (string) Facades\Parse::template($tag, $data);
+    return (string) Facades\Parse::template($tag, $data, trusted: true);
 }
 
 function setupDummyCollectionAndEntries()
