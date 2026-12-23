@@ -2,22 +2,19 @@
 
 namespace Tv2regionerne\StatamicCuratedCollection\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
-class CuratedCollectionEntryIndexRequest extends FormRequest
+class CuratedCollectionEntryIndexRequest extends CuratedCollectionEntryRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    protected function action(): string
     {
-        return true;
+        return 'view';
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {

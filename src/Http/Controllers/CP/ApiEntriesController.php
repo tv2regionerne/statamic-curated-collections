@@ -2,9 +2,10 @@
 
 namespace Tv2regionerne\StatamicCuratedCollection\Http\Controllers\CP;
 
-use Illuminate\Http\Request;
 use Statamic\Facades\Entry;
+use Statamic\Fields\Blueprint;
 use Tv2regionerne\StatamicCuratedCollection\Events\CuratedCollectionUpdatedEvent;
+use Tv2regionerne\StatamicCuratedCollection\Http\Requests\CuratedCollectionEntryDeleteRequest;
 use Tv2regionerne\StatamicCuratedCollection\Http\Requests\CuratedCollectionEntryEditRequest;
 use Tv2regionerne\StatamicCuratedCollection\Http\Requests\CuratedCollectionEntryIndexRequest;
 use Tv2regionerne\StatamicCuratedCollection\Http\Requests\CuratedCollectionEntryReorderRequest;
@@ -47,7 +48,7 @@ class ApiEntriesController
 
     public function store(CuratedCollectionEntryStoreRequest $request, CuratedCollection $curatedCollection)
     {
-        /** @var \Statamic\Fields\Blueprint $blueprint */
+        /** @var Blueprint $blueprint */
         $blueprint = $curatedCollection->addEntryBlueprint();
         $fields = $blueprint->fields()->addValues($request->all());
         $fields->validate();
@@ -140,7 +141,7 @@ class ApiEntriesController
 
         $inputData = $request->all();
 
-        /** @var \Statamic\Fields\Blueprint $blueprint */
+        /** @var Blueprint $blueprint */
         $blueprint = $curatedCollection->addEntryBlueprint();
         $fields = $blueprint->fields()->addValues($inputData);
         $fields->validate();
@@ -174,7 +175,7 @@ class ApiEntriesController
         return new CuratedCollectionEntryResource($curatedCollectionEntry);
     }
 
-    public function destroy(Request $request, CuratedCollection $curatedCollection, CuratedCollectionEntry $curatedCollectionEntry)
+    public function destroy(CuratedCollectionEntryDeleteRequest $request, CuratedCollection $curatedCollection, CuratedCollectionEntry $curatedCollectionEntry)
     {
         $curatedCollectionEntry->delete();
 
@@ -185,7 +186,7 @@ class ApiEntriesController
         return response()->json(['success' => true]);
     }
 
-    public function destroyAll(Request $request, CuratedCollection $curatedCollection)
+    public function destroyAll(CuratedCollectionEntryDeleteRequest $request, CuratedCollection $curatedCollection)
     {
         $curatedCollection->entries->each->delete();
 

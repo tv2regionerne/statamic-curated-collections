@@ -39,12 +39,10 @@ abstract class TestCase extends AddonTestCase
         $app['config']->set('statamic.stache.stores.collections.directory', __DIR__.'/__fixtures__/content/collections');
         $app['config']->set('statamic.stache.stores.entries.directory', __DIR__.'/__fixtures__/content/collections');
 
-        $app['config']->set('curated-collections', require(__DIR__.'/../config/curated-collections.php'));
-
         $app['config']->set('app.debug', true);
 
         $app->singleton('deduplicate', function () {
-            return new Deduplicate();
+            return new Deduplicate;
         });
     }
 }

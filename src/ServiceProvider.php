@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
+use Statamic\Facades\User;
 use Statamic\Http\View\Composers\FieldComposer;
 use Statamic\Providers\AddonServiceProvider;
 use Tv2regionerne\StatamicCuratedCollection\Commands\RunAutomation;
@@ -59,6 +60,8 @@ class ServiceProvider extends AddonServiceProvider
     public function boot()
     {
         parent::boot();
+
+        $this->mergeConfigFrom(__DIR__.'/../config/curated-collections.php', 'curated-collections');
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
@@ -194,7 +197,7 @@ class ServiceProvider extends AddonServiceProvider
     private function bootBroadcasting()
     {
         Broadcast::channel('curated-collections-private.{handle}', function ($user, string $id) {
-            $user = \Statamic\Facades\User::fromUser($user);
+            $user = User::fromUser($user);
 
             return $user->isSuper() || $user->can('access cp');
         }, ['guards' => ['web']]);
